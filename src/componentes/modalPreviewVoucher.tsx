@@ -1,8 +1,14 @@
 import { useTema } from "../hooks/temaContext";
 import styled from "styled-components";
 import assPadrao from "../assets/image/not_sing.png";
-import { useVoucherExtraId, useVoucherFixoId } from "../hooks/useVouchers";
+import assValidador from "../assets/image/validate_sing.png";
+import {
+  useEditarVoucher,
+  useVoucherExtraId,
+  useVoucherFixoId,
+} from "../hooks/useVouchers";
 import CircularProgress from "@mui/material/CircularProgress";
+import { useSolicitanteLogado } from "../hooks/solicitanteLogado";
 
 interface CxModalProps {
   $border: string;
@@ -18,10 +24,10 @@ const Overlay = styled.div<{ $visivel: boolean; $bg: string }>`
   display: flex;
   flex-direction: row;
   justify-content: center;
-  alin-items: center;
+  align-items: center;
   top: 0;
   left: 0;
-  padding: 1%;
+  padding: 5px;
   z-index: 10;
   backdrop-filter: blur(3px);
   opacity: ${({ $visivel }) => ($visivel ? 1 : 0)};
@@ -34,7 +40,7 @@ const CxModal = styled.div<CxModalProps>`
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   padding: 15px;
   width: 70%;
   border-radius: 22px;
@@ -49,6 +55,28 @@ const CxModal = styled.div<CxModalProps>`
   box-shadow: 4px 4px 8px #00000020;
 `;
 
+const BtnValidarVoucher = styled.button<{ $bg: string; cursor?: string }>`
+  width: 20%;
+  background-color: ${({ $bg }) => $bg};
+  height: 50px;
+  border-radius: 18px;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ${({ cursor }) => (cursor ? cursor : "pointer")};
+  border: none;
+  transition: all 0.2s ease-in;
+
+  &:hover {
+    background-color: ${({ $bg }) => $bg + 99};
+  }
+
+  &:active {
+    background-color: ${({ $bg }) => $bg};
+  }
+`;
+
 function ModalPreviewVoucher({
   visivel,
   setVisivel,
@@ -60,18 +88,60 @@ function ModalPreviewVoucher({
 }) {
   const Cor = useTema().Cor;
 
-  const { voucherExtraId, loading: loadingExtra } = useVoucherExtraId(
-    v?.natureza === "Extra" ? v?.id : null,
-  );
+  const {
+    voucherExtraId,
+    loading: loadingExtra,
+    refetch: atualizarExtra,
+  } = useVoucherExtraId(v?.natureza === "Extra" ? v?.id : null);
 
-  console.log(v)
+  const validador = useSolicitanteLogado();
 
-  const { voucherFixoId, loading: loadingFixo } = useVoucherFixoId(
+  const {
+    voucherFixoId,
+    loading: loadingFixo,
+    refetch: atualizarFixo,
+  } = useVoucherFixoId(
     v?.natureza === "Fixo" || v?.natureza === "Turno" ? v?.id : null,
   );
 
   const voucher = v?.natureza === "Extra" ? voucherExtraId : voucherFixoId;
   const loading = loadingExtra || loadingFixo;
+
+  const { editar, loading: atualizandoVoucher, error } = useEditarVoucher();
+
+  const validarVoucherFunc = async () => {
+    if (!v?.id || validador == null) {
+      console.error("Voucher ou solicitante logado não identificado.");
+      return;
+    }
+
+    try {
+      await editar({
+        id: String(v.id),
+        status: "Concluido",
+        dataHoraValidacao: new Date().toISOString(),
+        validacaoCliente: true,
+        validadorId: String(validador.id),
+      });
+    } catch (erro) {
+      console.error("Erro ao validar voucher:", error);
+      return;
+    }
+
+    // Atualiza somente a consulta correspondente ao voucher.
+    try {
+      if (v.natureza === "Extra") {
+        await atualizarExtra();
+      } else {
+        await atualizarFixo();
+      }
+    } catch (erro) {
+      console.error(
+        "Voucher salvo, mas não foi possível atualizar o preview:",
+        erro,
+      );
+    }
+  };
 
   if (!visivel) return null;
 
@@ -157,8 +227,7 @@ function ModalPreviewVoucher({
                 </p>
               </div>
             </div>
-
-            {/* Renderização dos componentes filhos com o dado COMPLETO (voucher) */}
+            
             <PrimeiraLinha v={voucher} />
             <DetalhesDaViagem v={voucher} />
 
@@ -210,12 +279,135 @@ function ModalPreviewVoucher({
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "flex-start",
+                justifyContent: "space-between",
               }}
             >
               <ResultadoVoucher v={voucher} />
+              {validador?.funcao === "Prin" || validador?.funcao === "Finc" ? (
+                <BtnValidarVoucher
+                  type="button"
+                  $bg={
+                    voucher.validacaoCliente === true
+                      ? Cor.texto2 + 50
+                      : Cor.secundaria
+                  }
+                  cursor={
+                    atualizandoVoucher || voucher.validacaoCliente === true
+                      ? "default"
+                      : "pointer"
+                  }
+                  onClick={validarVoucherFunc}
+                  disabled={
+                    atualizandoVoucher || voucher.validacaoCliente === true
+                  }
+                >
+                  {atualizandoVoucher ? (
+                    <CircularProgress
+                      size={18}
+                      thickness={8}
+                      sx={{ color: Cor.base }}
+                    />
+                  ) : (
+                    <p
+                      style={{
+                        color: Cor.base,
+                        fontWeight: "500",
+                        fontSize: 14,
+                      }}
+                    >
+                      {voucher.validacaoCliente
+                        ? "Voucher validado"
+                        : "Validar Voucher"}
+                    </p>
+                  )}
+                </BtnValidarVoucher>
+              ) : null}
             </div>
           </>
+        )}
+        {voucher?.validacaoCliente === true && (
+          <div
+            style={{
+              width: "100%",
+              padding: "5px 0",
+              borderTop: `1px solid ${Cor.texto2}70`,
+              borderBottom: `1px solid ${Cor.texto2}70`,
+              color: Cor.texto1,
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: 5,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "center",
+                alignItems: "center",
+                backgroundColor:
+                  v?.natureza === "Fixo"
+                    ? Cor.fixo
+                    : v?.natureza === "Turno"
+                      ? Cor.turno
+                      : Cor.extra,
+                width: 50,
+                height: 30,
+                borderRadius: 18,
+                borderLeft: `5px solid ${
+                  v?.natureza === "Fixo"
+                    ? Cor.textoFixo
+                    : v?.natureza === "Turno"
+                      ? Cor.textoTurno
+                      : Cor.textoExtra
+                }70`,
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: "Icone",
+                  fontWeight: "bold",
+                  color: Cor.base,
+                  fontSize: 24,
+                }}
+              >
+                done_all
+              </p>
+            </div>
+            <p>Voucher validado em:</p>
+            {voucher.dataHoraValidacao && (
+              <strong
+                style={{
+                  color:
+                    v?.natureza === "Fixo"
+                      ? Cor.textoFixo
+                      : v?.natureza === "Turno"
+                        ? Cor.textoTurno
+                        : Cor.textoExtra,
+                }}
+              >
+                {new Date(voucher.dataHoraValidacao).toLocaleString("pt-BR")}
+              </strong>
+            )}
+            {voucher.validador && (
+              <p>
+                por{" "}
+                <strong
+                  style={{
+                    color:
+                      v?.natureza === "Fixo"
+                        ? Cor.textoFixo
+                        : v?.natureza === "Turno"
+                          ? Cor.textoTurno
+                          : Cor.textoExtra,
+                  }}
+                >
+                  {voucher.validador.nome}
+                </strong>
+              </p>
+            )}
+          </div>
         )}
       </CxModal>
     </Overlay>
@@ -981,7 +1173,7 @@ function Solicitante({ v }: { v: any }) {
 function CodigoRoteiro({ v }: { v: any }) {
   const Cor = useTema().Cor;
 
-  console.log(v)
+  console.log(v);
 
   const natureza = v?.natureza;
 
@@ -1298,7 +1490,7 @@ function Assinatura({ v }: { v: any }) {
         }}
       >
         <img
-          src={v?.assinatura || assPadrao}
+          src={v?.assinatura ? v?.assinatura : v?.validacaoCliente === true ? assValidador : assPadrao}
           style={{
             width: "100%",
             height: "100%",
@@ -1327,13 +1519,13 @@ function ResultadoVoucher({ v }: { v: any }) {
         alignItems: "center",
       }}
     >
-      <p style={{ fontSize: 14, color: Cor.texto1 }}>Valor Total:</p>
       <div
         style={{
           display: "flex",
           flexDirection: "column",
         }}
       >
+        <p style={{ fontSize: 12, color: Cor.texto2 }}>Valor Total:</p>
         <p
           style={{
             fontSize: 24,

@@ -1,3 +1,4 @@
+import assValidador from "../assets/image/validate_sing.png";
 import type { TDocumentDefinitions, Content } from "pdfmake/interfaces";
 import pdfMakeModule from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
@@ -48,6 +49,7 @@ const getBase64ImageFromUrl = async (
   try {
     if (!imageUrl || imageUrl.startsWith("data:")) return imageUrl;
     const res = await fetch(imageUrl);
+    if (!res.ok) return null;
     const blob = await res.blob();
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -60,6 +62,44 @@ const getBase64ImageFromUrl = async (
     return null;
   }
 };
+
+function obterAssinatura(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const assinatura = valor.trim();
+  if (!assinatura || assinatura.length <= 50) return null;
+  return assinatura.startsWith("data:")
+    ? assinatura
+    : `data:image/png;base64,${assinatura}`;
+}
+
+function estaConcluido(status: unknown): boolean {
+  return typeof status === "string" &&
+    status.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === "concluido";
+}
+
+function rodapeValidacao(v: any): Content | null {
+  if (v.validacaoCliente !== true) return null;
+
+  const nome = v.validador?.nome?.trim() || "Nome não informado";
+  const instante = v.dataHoraValidacao ? new Date(v.dataHoraValidacao) : null;
+  const fuso = { timeZone: "America/Sao_Paulo" };
+  const dataHora = instante && !Number.isNaN(instante.getTime())
+    ? `${instante.toLocaleDateString("pt-BR", fuso)} às ${instante.toLocaleTimeString("pt-BR", { ...fuso, hour12: false })}`
+    : "data e hora não informadas";
+
+  return {
+    text: [
+      "Voucher validado por: ",
+      { text: nome, bold: true },
+      " em ",
+      { text: dataHora, bold: true },
+      ".",
+    ],
+    alignment: "center",
+    fontSize: 7,
+    margin: [0, 4, 0, 0],
+  };
+}
 
 /**
  * Monta o bloco visual de um único voucher (Layout Antigo / Referência)
@@ -143,15 +183,10 @@ function renderVoucherCard(v: any, operadoraPadrao: DadosOperadora): Content {
     });
   }
 
-  // Assinatura
-  const assinaturaValida =
-    v.assinatura &&
-    typeof v.assinatura === "string" &&
-    v.assinatura.trim().length > 50
-      ? v.assinatura.startsWith("data:")
-        ? v.assinatura
-        : `data:image/png;base64,${v.assinatura}`
-      : null;
+  const assinatura = obterAssinatura(v.assinatura);
+  const usarSelo = !assinatura && estaConcluido(v.status);
+  const imagem = assinatura || (usarSelo ? "seloValidador" : null);
+  const rodape = rodapeValidacao(v);
 
   return {
     margin: [4, 4, 4, 4], // Espaçamento entre a linha pontilhada de corte e a borda preta
@@ -165,7 +200,7 @@ function renderVoucherCard(v: any, operadoraPadrao: DadosOperadora): Content {
             layout: "noBorders",
             table: {
               widths: ["*"],
-              heights: ["*", "auto"],
+              heights: ["*", "auto", "auto"],
               body: [
                 [
                   // ================= CORPO DO VOUCHER =================
@@ -382,11 +417,10 @@ function renderVoucherCard(v: any, operadoraPadrao: DadosOperadora): Content {
                       {
                         width: 100,
                         stack: [
-                          assinaturaValida
+                          imagem
                             ? {
-                                image: assinaturaValida,
-                                width: 60,
-                                height: 25,
+                                image: imagem,
+                                fit: usarSelo ? [68, 56] : [60, 25],
                                 alignment: "center",
                                 margin: [0, 0, 0, 2],
                               }
@@ -405,7 +439,7 @@ function renderVoucherCard(v: any, operadoraPadrao: DadosOperadora): Content {
                             ],
                           },
                           {
-                            text: "Assinatura do Passageiro",
+                            text: usarSelo ? "Validação do solicitante" : "Assinatura do Passageiro",
                             fontSize: 5,
                             color: "#6B7280",
                             alignment: "center",
@@ -417,6 +451,7 @@ function renderVoucherCard(v: any, operadoraPadrao: DadosOperadora): Content {
                     ],
                   },
                 ],
+                ...(rodape ? [[rodape]] : []),
               ],
             },
           },
@@ -510,11 +545,21 @@ export async function exportarVouchersPDF(
     });
   }
 
+  const precisaSelo = listaVouchersRaw.some(
+    (v) => estaConcluido(v.status) && !obterAssinatura(v.assinatura),
+  );
+  const selo = precisaSelo ? await getBase64ImageFromUrl(assValidador) : null;
+  if (precisaSelo && !selo) {
+    alert("Não foi possível carregar o selo de validação para o PDF.");
+    return;
+  }
+
   const docDefinition: TDocumentDefinitions = {
     pageSize: "A4",
     pageOrientation: "portrait",
     pageMargins: [5, 5, 5, 5],
     content: paginas,
+    images: selo ? { seloValidador: selo } : {},
     defaultStyle: {
       font: "Roboto",
     },

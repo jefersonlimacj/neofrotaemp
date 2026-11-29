@@ -106,6 +106,14 @@ const GET_VOUCHERS = gql`
         rSocial
         statusCliente
       }
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
+      }
       unidadeCliente {
         id
         nome
@@ -267,6 +275,14 @@ const GET_VOUCHERS_IDS = gql`
         statusMotorista
         statusCnh
       }
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
+      }
       carro {
         id
         marca
@@ -371,6 +387,14 @@ const GET_VOUCHERS_DATA = gql`
         statusUnidadeCliente
         cnpj
         nome
+      }
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
       }
       motorista {
         id
@@ -495,6 +519,12 @@ const GET_VOUCHERS_FILTROS = gql`
         id
         nome
       }
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+      }
       modeloFixo {
         ativo
         nomeModelo
@@ -541,7 +571,6 @@ export const GET_VOUCHERS_EXPORTACAO = gql`
       status
       observacao
       observacaoMotorista
-      
       operadora {
         id
         nome
@@ -557,7 +586,14 @@ export const GET_VOUCHERS_EXPORTACAO = gql`
         endUf
         statusOperadora
       }
-
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
+      }
       carro {
         id
         placa
@@ -668,7 +704,14 @@ export const GET_VOUCHERS_EXPORTACAO_IDS = gql`
       status
       observacao
       observacaoMotorista
-
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
+      }
       operadora {
         id
         nome
@@ -835,6 +878,12 @@ const GET_VOUCHERS_PREV = gql`
         id
         nome
       }
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+      }
       motorista {
         id
         nome
@@ -922,6 +971,14 @@ const GET_VOUCHER_FIXO_ID = gql`
         tipoMotorista
         dataCriacao
         statusCnh
+      }
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
       }
       natureza
       observacao
@@ -1030,6 +1087,14 @@ const GET_VOUCHER_EXTRA_ID = gql`
         cnpj
       }
       id
+      dataHoraValidacao
+      validacaoCliente
+      validador {
+        id
+        nome
+        funcao
+        fotoUrlSolicitante
+      }
       motorista {
         id
         nome
@@ -1194,32 +1259,6 @@ export function useEditarVouchersEmMassa() {
 
   return {
     editar,
-    data,
-    loading,
-    error,
-  };
-}
-
-const CREATE_VOUCHER_MASSA = gql`
-  mutation GerarVouchersEmMassa($inputs: [VoucherCreateInput!]!) {
-    gerarVouchersEmMassa(inputs: $inputs) {
-      id
-    }
-  }
-`;
-
-export function useGerarVouchersEmMassa() {
-  const [gerarVouchersEmMassa, { data, loading, error }] =
-    useMutation(CREATE_VOUCHER_MASSA);
-
-  const gerar = (inputs: any) => {
-    return gerarVouchersEmMassa({
-      variables: { inputs },
-    });
-  };
-
-  return {
-    gerar,
     data,
     loading,
     error,

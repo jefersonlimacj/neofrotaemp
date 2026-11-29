@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BaseTelas from "../componentes/baseTelas";
 import EditPerfil from "../componentes/editPerfil";
 import { useTema } from "../hooks/temaContext";
@@ -8,6 +8,7 @@ import { useSolicitante } from "../hooks/useSolicitantes";
 import {
   GET_VOUCHERS_EXPORTACAO,
   GET_VOUCHERS_EXPORTACAO_IDS,
+  useEditarVoucher,
   useVouchersFiltrados,
   useVouchersIds,
 } from "../hooks/useVouchers";
@@ -17,6 +18,14 @@ import { useLazyQuery } from "@apollo/client";
 import { exportarPlanilhaFunc } from "../hooks/exportarPlanilha";
 import ModalPreviewVoucher from "../componentes/modalPreviewVoucher";
 import { exportarVouchersPDF } from "../hooks/exportarVouchersPDF";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+} from "@mui/material";
 
 function Relatorios() {
   return BaseTelas({
@@ -29,12 +38,13 @@ function Relatorios() {
   });
 }
 
-interface  VoucherExportacao {
+interface VoucherExportacao {
   id: string;
   origem: string;
   destino: string;
   dataHoraProgramado: string;
   dataHoraCriacao: string;
+  dataHoraValidacao: string;
   dataHoraConclusao: string;
   valorViagem: number;
   valorViagemRepasse: number;
@@ -57,6 +67,13 @@ interface  VoucherExportacao {
     modelo: string;
     cor: string;
     ano: string;
+  };
+  validacaoCliente: boolean;
+  validador: {
+    id: string;
+    nome: string;
+    funcao: string;
+    fotoUrlSolicitante: string;
   };
   modeloFixo: {
     id: string;
@@ -97,7 +114,7 @@ interface  VoucherExportacao {
   operadoraId: {
     id: string;
     nome: string;
-  }
+  };
   passageiros?: Array<{
     id: string;
     horarioEmbarqueReal: string;
@@ -292,8 +309,6 @@ function RelatorioConteudo() {
       variables: { filtro },
     });
 
-    console.log("Dados exportação:", data?.vouchersFiltrados);
-
     return (data?.vouchersFiltrados ?? []) as VoucherExportacao[];
   };
 
@@ -323,6 +338,9 @@ function RelatorioConteudo() {
         "Hora Conclusão": extrairHora(voucher.dataHoraConclusao),
         "Empresa Cliente": voucher.empresaCliente?.nome || "-",
         "Unidade Cliente": voucher.unidadeCliente?.nome || "-",
+        Validador: voucher.validador?.nome || "-",
+        "Data Validação": extrairData(voucher.dataHoraValidacao),
+        "Hora Validação": extrairHora(voucher.dataHoraValidacao),
         Motorista: voucher.motorista?.nome || "Sem motorista",
         "Observação Motorista": voucher.observacaoMotorista || "-",
         "Veículo (Placa)": voucher.carro?.placa || "-",
@@ -403,9 +421,7 @@ function RelatorioConteudo() {
     });
   };
 
-
   // ------------------------------------ FUNÇÃO NOVA PARA EXTRAÇÃO DE RELATÓRIOS -----------------------------------//
-
 
   const prepararDadosParaExcelCentroCusto = (vouchers: VoucherExportacao[]) => {
     return vouchers.flatMap((voucher: any) => {
@@ -558,7 +574,6 @@ function RelatorioConteudo() {
   // IMPRESSÃO DE VOUCHERS EM PDF
   const ExportarPDF = async () => {
     await executarExportacao((vouchers) => {
-
       const operadora = vouchers[0]?.operadoraId?.nome || "Empresa";
 
       exportarVouchersPDF(vouchers, {
@@ -606,7 +621,6 @@ function RelatorioConteudo() {
           visivel={modalPreveiw}
           v={voucherPreview}
         />
-        {/* <ResumoValores listaRelatorio={listaRelatorio} filtro={filtro} /> */}
         <BaseFiltros
           filtroAtivo={filtro}
           setFiltroAtivo={setFiltro}
@@ -715,6 +729,7 @@ function TabelaVouchersFiltrados({
   loading,
   setV,
   setM,
+  refetch,
 }: {
   listaFiltro: any;
   loading: any;
@@ -732,9 +747,20 @@ function TabelaVouchersFiltrados({
 
   const [selecionados, setSelecionados] = useState<any[]>([]);
 
+  const [idsParaValidar, setIdsParaValidar] = useState<string[]>([]);
+  const [enviandoValidacao, setEnviandoValidacao] = useState(false);
+  const [erroValidacao, setErroValidacao] = useState("");
+  const envioEmAndamento = useRef(false);
+
+  const totalParaValidar = idsParaValidar.length;
+
+  const validador = useSolicitanteLogado();
+
   useEffect(() => {
     setSelecionados([]);
   }, [listaFiltro]);
+
+  const { editar } = useEditarVoucher();
 
   const selecionarLinhaVoucher = (id: any) => {
     setSelecionados((prev) => {
@@ -756,6 +782,93 @@ function TabelaVouchersFiltrados({
       setSelecionados(todosIds);
     }
   };
+
+  function abrirConfirmacao() {
+    if (selecionados.length === 0 || validador?.id == null) return;
+
+    const ids = Array.from(new Set(selecionados.map(String)));
+    setErroValidacao("");
+    setIdsParaValidar(ids);
+  }
+
+  function fecharConfirmacao() {
+    if (envioEmAndamento.current) return;
+
+    setIdsParaValidar([]);
+    setErroValidacao("");
+  }
+
+  async function confirmarValidacao() {
+    if (envioEmAndamento.current || idsParaValidar.length === 0) return;
+
+    if (validador?.id == null) {
+      setErroValidacao("Não foi possível identificar o solicitante logado.");
+      return;
+    }
+
+    const ids = [...new Set(idsParaValidar.map(String))];
+
+    const dadosValidacao = {
+      status: "Concluido",
+      validacaoCliente: true,
+      validadorId: String(validador.id),
+      dataHoraValidacao: new Date().toISOString(),
+    };
+
+    envioEmAndamento.current = true;
+    setEnviandoValidacao(true);
+    setErroValidacao("");
+
+    const pendentes: string[] = [];
+
+    try {
+      for (const id of ids) {
+        try {
+          const resultado = await editar({ id, ...dadosValidacao });
+
+          // A sua mutation retorna o ID do voucher atualizado.
+          if (String(resultado.data?.editarVoucher?.id) !== id) {
+            pendentes.push(id);
+          }
+        } catch (erro) {
+          pendentes.push(id);
+          console.error(`Erro ao validar o voucher #${id}:`, erro);
+        }
+      }
+
+      const confirmados = ids.length - pendentes.length;
+      let avisoLista = "";
+
+      if (confirmados > 0) {
+        try {
+          await refetch();
+        } catch (erro) {
+          console.error("Erro ao atualizar a lista de vouchers:", erro);
+          avisoLista = " Recarregue a página para atualizar a lista.";
+        }
+      }
+
+      // O modal fecha quando a lista fica vazia.
+      // Se houver pendências, uma nova confirmação envia apenas esses IDs.
+      setIdsParaValidar(pendentes);
+
+      if (pendentes.length > 0) {
+        setErroValidacao(
+          `${confirmados} de ${ids.length} voucher(es) com validação confirmada. ` +
+            `Confira os IDs pendentes: ${pendentes.join(", ")}.${avisoLista}`,
+        );
+        return;
+      }
+
+      setSelecionados([]);
+      window.alert(
+        `Validação concluída para ${confirmados} voucher(es).${avisoLista}`,
+      );
+    } finally {
+      envioEmAndamento.current = false;
+      setEnviandoValidacao(false);
+    }
+  }
 
   const Cabecalho = (
     <div
@@ -797,7 +910,7 @@ function TabelaVouchersFiltrados({
       <p style={{ width: "15%" }}>Origem - Destino</p>
       <p style={{ width: "10%" }}>Natureza</p>
       <p style={{ width: "10%" }}>Status</p>
-      <p style={{ width: "8%" }}>Valor</p>
+      <p style={{ width: "5%" }}></p>
     </div>
   );
 
@@ -850,11 +963,6 @@ function TabelaVouchersFiltrados({
           </div>
         ) : (
           listaFiltro.map((v: any) => {
-            const valorTotal =
-              v.valorViagem +
-              v.valorDeslocamento +
-              v.valorHoraParada * v.qntTempoParado;
-
             return (
               <LinhaTabela
                 $base={Cor.base2}
@@ -1010,7 +1118,7 @@ function TabelaVouchersFiltrados({
                           zIndex: 10,
                         }}
                       >
-                        {v.observacaoMotorista}
+                        {/* {v.observacaoMotorista} */}
                         <div
                           style={{
                             position: "absolute",
@@ -1067,7 +1175,7 @@ function TabelaVouchersFiltrados({
                 </p>
                 <p
                   style={{
-                    width: "15%",
+                    width: "17%",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
@@ -1114,7 +1222,6 @@ function TabelaVouchersFiltrados({
                     {v.natureza} -
                     <p
                       style={{
-                        // fontFamily: "Icone",
                         fontWeight: "bolder",
                         fontSize: 14,
                       }}
@@ -1127,7 +1234,6 @@ function TabelaVouchersFiltrados({
                   style={{
                     width: "10%",
                     whiteSpace: "nowrap",
-                    // overflow: "hidden",
                     textOverflow: "ellipsis",
                     display: "flex",
                     justifyContent: "center",
@@ -1238,24 +1344,60 @@ function TabelaVouchersFiltrados({
                     </p>
                   </BtnStatus>
                 </div>
-                <p
+                <div
                   style={{
-                    width: "8%",
+                    width: "5%",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     display: "flex",
-                    justifyContent: "flex-start",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
                     alignItems: "center",
                     height: "100%",
                     padding: 5,
                   }}
                 >
-                  {Intl.NumberFormat("pt-BR", {
+                  <p
+                    title={
+                      v?.qntTempoParado > 0
+                        ? "Tempo Parado: " + v.qntTempoParado + "h"
+                        : "Sem Hora Parada"
+                    }
+                    style={{
+                      fontFamily: "Icone",
+                      fontWeight: "bold",
+                      color:
+                        v?.qntTempoParado > 0 ? Cor.ativo : Cor.texto2 + 90,
+                      fontSize: 20,
+                    }}
+                  >
+                    av_timer
+                  </p>
+                  <p
+                    title={
+                      v?.validacaoCliente === true
+                        ? "Validado por: " + v?.validador.nome
+                        : "Não Validado pelo Cliente"
+                    }
+                    style={{
+                      fontFamily: "Icone",
+                      fontWeight: "bold",
+                      // color: Cor.texto2 + 90,
+                      color:
+                        v?.validacaoCliente === true
+                          ? Cor.ativo
+                          : Cor.texto2 + 90,
+                      fontSize: 20,
+                    }}
+                  >
+                    done_all
+                  </p>
+                  {/* {Intl.NumberFormat("pt-BR", {
                     style: "currency",
                     currency: "BRL",
-                  }).format(Number(valorTotal))}
-                </p>
+                  }).format(Number(valorTotal))} */}
+                </div>
               </LinhaTabela>
             );
           })
@@ -1276,6 +1418,94 @@ function TabelaVouchersFiltrados({
           color: Cor.texto1,
         }}
       >
+        <Dialog
+          open={totalParaValidar > 0}
+          onClose={fecharConfirmacao}
+          aria-labelledby="titulo-validacao-em-massa"
+          aria-describedby="descricao-validacao-em-massa"
+          fullWidth
+          maxWidth="xs"
+          sx={{
+            "& .MuiDialog-paper": {
+              width: "420px",
+              maxWidth: "calc(100% - 32px)",
+              margin: "16px",
+              borderRadius: "22px",
+              padding: "15px",
+              boxSizing: "border-box",
+              backgroundColor: Cor.base,
+              color: Cor.texto1,
+            },
+          }}
+        >
+          <DialogTitle id="titulo-validacao-em-massa">
+            <p style={{ fontSize: 16, fontWeight: "bold", color: Cor.secundaria }}>
+              Confirmar validação
+            </p>
+          </DialogTitle>
+
+          <DialogContent>
+            <DialogContentText component= "div" id="descricao-validacao-em-massa">
+              {totalParaValidar === 1 ? (
+                <p style={{ fontSize: 14, color: Cor.texto1 }}>
+                  Você selecionou <strong style={{ color: Cor.primaria }}>
+                    1 voucher
+                  </strong>.
+                </p>
+              ) : (
+                <p style={{ fontSize: 14, color: Cor.texto1 }}>
+                  Você selecionou <strong style={{ color: Cor.primaria }}>
+                    {totalParaValidar} vouchers
+                  </strong>.
+                </p>
+              )}
+              <p style={{ fontSize: 12, color: Cor.texto2, marginTop: 10 }}>
+                Ao confirmar, os vouchers pendentes de validação serão marcados
+                como concluídos e a validação ficará registrada em seu nome.
+              </p>
+            </DialogContentText>
+
+            {erroValidacao && (
+              <p
+                role="alert"
+                style={{ fontSize: 12, color: "#b42318", marginBottom: 0 }}
+              >
+                {erroValidacao}
+              </p>
+            )}
+          </DialogContent>
+
+          <DialogActions>
+            <Button
+              onClick={fecharConfirmacao}
+              disabled={enviandoValidacao}
+              sx={{
+                borderRadius: "12px",
+                color: Cor.texto2,
+                borderColor: Cor.texto2,
+                fontSize: "14px",
+                textTransform: "none",
+              }}
+            >
+              Cancelar
+            </Button>
+
+            <Button
+              variant="contained"
+              onClick={confirmarValidacao}
+              disabled={enviandoValidacao || validador?.id == null}
+              sx={{
+                borderRadius: "12px",
+                color: Cor.base,
+                backgroundColor: Cor.secundaria,
+                fontSize: "14px",
+                textTransform: "none",
+              }}
+            >
+              {enviandoValidacao ? "Validando..." : "Confirmar validação"}
+            </Button>
+          </DialogActions>
+        </Dialog>
         <div
           style={{
             display: "flex",
@@ -1289,11 +1519,55 @@ function TabelaVouchersFiltrados({
           <p style={{ whiteSpace: "nowrap" }}>
             {selecionados.length} - Vouchers Selecionados
           </p>
+          <BtnAcaoEmMassa
+            $cor={selecionados.length > 0 ? Cor.primaria : Cor.texto2}
+            $cursor={selecionados.length > 0 ? "pointer" : "auto"}
+            onClick={abrirConfirmacao}
+            style={{
+              pointerEvents: selecionados.length === 0 ? "none" : "auto",
+            }}
+          >
+            Validar Todos
+          </BtnAcaoEmMassa>
+          
         </div>
       </div>
     </div>
   );
 }
+
+interface BtnAcaoEmMassaProps {
+  $cor: string;
+  $cursor: string;
+}
+
+const BtnAcaoEmMassa = styled.div<BtnAcaoEmMassaProps>`
+  width: 150px;
+  background-color: ${({ $cor }) => $cor + 50};
+  border: 1px solid ${({ $cor }) => $cor + 90};
+  padding: 5px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: ease-in-out all 0.1s;
+  user-select: none;
+  cursor: ${({ $cursor }) => $cursor};
+  color: ${({ $cor }) => $cor};
+
+  &:hover {
+    scale: 1.02;
+    background-color: ${({ $cor }) => $cor + "CC"};
+    border: 1px solid ${({ $cor }) => $cor};
+    color: #053058;
+  }
+
+  &:active {
+    background-color: ${({ $cor }) => $cor};
+    scale: 0.98;
+  }
+`;
+
 
 function BaseFiltros({
   filtroAtivo,

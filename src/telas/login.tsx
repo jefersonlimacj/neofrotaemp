@@ -35,6 +35,7 @@ function Login() {
 
   return (
     <div
+      className="login-layout"
       style={{
         display: "flex",
         flexDirection: "row",
@@ -45,6 +46,7 @@ function Login() {
       }}
     >
       <div
+        className="login-brand"
         style={{
           backgroundColor: Cor.primaria,
           width: "60vw",
@@ -68,6 +70,7 @@ function Login() {
           }}
         />
         <div
+          className="login-links"
           style={{
             width: "60%",
             height: "100px",
@@ -147,6 +150,7 @@ function Login() {
         </div>
       </div>
       <div
+        className="login-form"
         style={{
           backgroundColor: Cor.base,
           width: "40vw",
@@ -290,6 +294,7 @@ function Login() {
             onClick={() => window.location.reload()}
           >
             <div
+              className="login-feedback"
               style={{
                 display: "flex",
                 flexDirection: "row",

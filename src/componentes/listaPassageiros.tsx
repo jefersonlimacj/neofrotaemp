@@ -140,6 +140,7 @@ function TabelaPassageiros({
       $texto2={Cor.texto2}
       $base={Cor.base}
     >
+      <div className="table-scroll employee-table" tabIndex={0} role="region" aria-label="Lista de passageiros">
       <div
         style={{
           width: "100%",
@@ -174,6 +175,7 @@ function TabelaPassageiros({
         ))}
       </div>
 
+      </div>
       <ModalVerPassageiro
         passageiro={passageiro}
         cxVerPassageiro={cxVerPassageiro}
@@ -319,6 +321,7 @@ function ModalVerPassageiro({
 
   return (
     <div
+      className="mobile-modal-overlay"
       style={{
         width: "100%",
         height: "100%",
@@ -342,6 +345,7 @@ function ModalVerPassageiro({
       }}
     >
       <div
+        className="mobile-modal-panel"
         style={{
           width: "60%",
           backgroundColor: Cor.base,
@@ -414,6 +418,7 @@ function ModalVerPassageiro({
           }}
         >
           <div
+            className="mobile-form-row"
             style={{
               display: "flex",
               flexDirection: "row",
@@ -510,6 +515,7 @@ function ModalVerPassageiro({
             </div>
 
             <div
+              className="mobile-form-fields"
               style={{
                 width: "100%",
                 display: "flex",
@@ -549,6 +555,7 @@ function ModalVerPassageiro({
                 />
               </div>
               <div
+                className="mobile-form-row"
                 style={{
                   display: "flex",
                   flexDirection: "row",
@@ -631,6 +638,7 @@ function ModalVerPassageiro({
           </div>
 
           <div
+            className="mobile-form-row"
             style={{
               width: "100%",
               display: "flex",
@@ -664,6 +672,7 @@ function ModalVerPassageiro({
             />
           </div>
           <div
+            className="mobile-form-row"
             style={{
               width: "100%",
               display: "flex",

@@ -5,7 +5,7 @@ import { useState } from "react";
 import BtnProximaViagem from "../componentes/btnProximaViagem";
 import ListaProximasViagens from "../componentes/listaProximasViagens";
 import { useVoucherPrev } from "../hooks/useVouchers";
-import ModalPreviewVoucher from "../componentes/modalPreviewVoucher";
+import ModalPreviewVoucher from "../componentes/modalPreviewVoucherResponsivo";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useSolicitanteLogado } from "../hooks/solicitanteLogado";
 import CardInfosMenorExtras from "../componentes/cardInfosMenorExtras";
@@ -94,6 +94,7 @@ function OperacaoConteudo() {
         />
       </div>
       <div
+        className="dashboard-cards"
         style={{
           width: "100%",
           display: "flex",
@@ -119,6 +120,7 @@ function OperacaoConteudo() {
         <p style={{ color: Cor.texto1 }}>Próximas Corridas</p>
       </div>
       <div
+        className="dashboard-trips"
         style={{
           width: "100%",
           height: "70vh",
@@ -132,6 +134,7 @@ function OperacaoConteudo() {
         }}
       >
         <div
+          className="dashboard-trip-grid"
           style={{
             width: "100%",
             height: "100%",
@@ -155,6 +158,7 @@ function OperacaoConteudo() {
         </div>
       </div>
       <div
+        className="dashboard-program"
         style={{
           width: "100%",
           backgroundColor: Cor.base2,

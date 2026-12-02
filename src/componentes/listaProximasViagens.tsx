@@ -44,6 +44,7 @@ function ListaProximasViagens({
 
   return (
     <LinhaVoucher
+      className="trip-details"
       $bg={Cor.texto2 + 20}
       $bgHover={
         v?.natureza === "Fixo"
@@ -171,6 +172,7 @@ function OrigemDestino({ v }: { v: any }) {
   const Cor = useTema().Cor;
   return (
     <div
+      className="trip-route"
       style={{
         width: "25%",
         display: "flex",
@@ -402,6 +404,7 @@ function DividerH() {
   const Cor = useTema().Cor;
   return (
     <div
+      className="trip-divider"
       style={{
         height: "100%",
         width: 1,

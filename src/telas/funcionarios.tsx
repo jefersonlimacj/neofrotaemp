@@ -75,6 +75,7 @@ function CadastrarNovoCliente({
 
   return (
     <div
+      className="employee-toolbar"
       style={{
         backgroundColor: Cor.base2,
         width: "100%",
@@ -88,6 +89,7 @@ function CadastrarNovoCliente({
       }}
     >
       <div
+        className="employee-filters"
         style={{
           display: "flex",
           flexDirection: "row",
@@ -113,6 +115,7 @@ function CampoBuscasPassageiros({ setbNome }: { setbNome: any }) {
   const Cor = useTema().Cor;
   return (
     <div
+      className="employee-search"
       style={{
         display: "flex",
         flexDirection: "row",

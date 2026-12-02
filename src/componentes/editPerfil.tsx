@@ -12,6 +12,7 @@ function EditPerfil() {
   return (
     <>
       <div
+        className="app-profile"
         style={{
           width: "200px",
           display: "flex",

@@ -57,7 +57,7 @@ function NavMenu({ sidebar }: { sidebar: boolean }) {
 
   return (
     <>
-      <div style={{ width: "100%", height: "80vh" }}>
+      <div className="app-menu-links" style={{ width: "100%", height: "80vh" }}>
         <ul
           style={{
             display: "flex",
@@ -131,6 +131,10 @@ const BtnMenuStyled = styled.li<BtnMenuProps>`
   }
 
   .btn-seletor-menu {
+    border: 0;
+    cursor: pointer;
+    border: 0;
+    cursor: pointer;
     display: flex;
     flex-direction: row;
     gap: 10px;
@@ -151,7 +155,7 @@ const BtnMenuStyled = styled.li<BtnMenuProps>`
   }
 
   .nome-tela {
-    font-size: 16;
+    font-size: 16px;
     font-weight: ${({ $ativo }) => ($ativo ? "bold" : "normal")};
     color: ${({ $ativo, $CorPrimaria, $CorTexto2 }) =>
       $ativo ? $CorPrimaria : $CorTexto2};
@@ -244,8 +248,6 @@ function BtnMenu({
         $ativo={ativo}
         $CorBase={Cor.base}
         $CorSecundaria={Cor.secundaria}
-        onClick={() => navigate(`${path}`)}
-        //  onClick={() => !submenu && navigate(`${path}`)}
         onMouseEnter={() => submenu && abrirSubmenu?.()}
       >
         {ativo ? (
@@ -254,8 +256,13 @@ function BtnMenu({
           <div className="indicador-off" />
         )}
         <div className="seletor-menu">
-          <div className="btn-seletor-menu">
-            <p
+          <button
+            className="btn-seletor-menu"
+            type="button"
+            aria-current={ativo ? "page" : undefined}
+            onClick={() => navigate(path)}
+          >
+            <span
               style={{
                 fontFamily: "Icone",
                 fontSize: 20,
@@ -264,10 +271,10 @@ function BtnMenu({
               }}
             >
               {icone}
-            </p>
-            <p className="nome-tela">{tela}</p>
+            </span>
+            <span className="nome-tela">{tela}</span>
             {submenu && sidebar && (
-              <p
+              <span
                 style={{
                   fontFamily: "Icone",
                   fontSize: 20,
@@ -275,9 +282,9 @@ function BtnMenu({
                 }}
               >
                 arrow_right
-              </p>
+              </span>
             )}
-          </div>
+          </button>
         </div>
       </BtnMenuStyled>
       {submenu && aberto && (

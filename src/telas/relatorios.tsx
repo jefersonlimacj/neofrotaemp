@@ -16,7 +16,7 @@ import styled from "styled-components";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useLazyQuery } from "@apollo/client";
 import { exportarPlanilhaFunc } from "../hooks/exportarPlanilha";
-import ModalPreviewVoucher from "../componentes/modalPreviewVoucher";
+import ModalPreviewVoucher from "../componentes/modalPreviewVoucherResponsivo";
 import { exportarVouchersPDF } from "../hooks/exportarVouchersPDF";
 import {
   Button,
@@ -916,6 +916,7 @@ function TabelaVouchersFiltrados({
 
   return (
     <div
+      className="report-panel"
       style={{
         backgroundColor: Cor.base2,
         width: "100%",
@@ -928,8 +929,10 @@ function TabelaVouchersFiltrados({
         boxShadow: Cor.sombra,
       }}
     >
+      <div className="table-scroll report-table" tabIndex={0} role="region" aria-label="Tabela de vouchers">
       {Cabecalho}
       <div
+        className="report-rows"
         style={{
           backgroundColor: Cor.base,
           width: "100%",
@@ -1403,7 +1406,9 @@ function TabelaVouchersFiltrados({
           })
         )}
       </div>
+      </div>
       <div
+        className="report-footer"
         style={{
           backgroundColor: Cor.texto2 + 90,
           width: "100%",
@@ -1507,6 +1512,7 @@ function TabelaVouchersFiltrados({
           </DialogActions>
         </Dialog>
         <div
+          className="report-actions"
           style={{
             display: "flex",
             flexDirection: "row",
@@ -1632,6 +1638,7 @@ function BaseFiltros({
       }}
     >
       <div
+        className="report-search"
         style={{
           width: "100%",
           display: "flex",
@@ -1644,6 +1651,7 @@ function BaseFiltros({
           Filtro de <br></br>Pesquisa
         </p>
         <div
+          className="report-search-fields"
           style={{
             display: "flex",
             flexDirection: "row",
@@ -1691,6 +1699,7 @@ function BaseFiltros({
         }}
       />
       <div
+        className="report-filters"
         style={{
           width: "100%",
           display: "flex",
@@ -1700,6 +1709,7 @@ function BaseFiltros({
         }}
       >
         <div
+          className="report-dates"
           style={{
             width: "30%",
             display: "flex",
@@ -1883,6 +1893,7 @@ function BaseFiltros({
         }}
       />
       <div
+        className="report-filters"
         style={{
           width: "100%",
           display: "flex",

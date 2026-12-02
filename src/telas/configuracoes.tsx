@@ -281,6 +281,7 @@ function ConfiguracoesPrinc() {
             Meu Perfil
           </p>
           <div
+            className="settings-row"
             style={{
               width: "100%",
               display: "flex",
@@ -290,6 +291,7 @@ function ConfiguracoesPrinc() {
             }}
           >
             <div
+              className="settings-column"
               style={{
                 width: "50%",
                 display: "flex",
@@ -334,6 +336,7 @@ function ConfiguracoesPrinc() {
               }}
             />
             <div
+              className="settings-column"
               style={{
                 width: "calc(50% - 150px)",
                 display: "flex",
@@ -392,7 +395,7 @@ function ConfiguracoesPrinc() {
             style={{
               backgroundColor: Cor.primaria,
               border: "none",
-              width: "30%",
+              width: "var(--settings-action-width, 30%)",
               alignSelf: "flex-end",
               padding: "10px 60px",
               borderRadius: 22,
@@ -675,6 +678,7 @@ function ConfiguracoesFinc() {
             Meu Perfil
           </p>
           <div
+            className="settings-row"
             style={{
               width: "100%",
               display: "flex",
@@ -684,6 +688,7 @@ function ConfiguracoesFinc() {
             }}
           >
             <div
+              className="settings-column"
               style={{
                 width: "50%",
                 display: "flex",
@@ -726,6 +731,7 @@ function ConfiguracoesFinc() {
               }}
             />
             <div
+              className="settings-column"
               style={{
                 width: "calc(50% - 150px)",
                 display: "flex",
@@ -784,7 +790,7 @@ function ConfiguracoesFinc() {
             style={{
               backgroundColor: Cor.primaria,
               border: "none",
-              width: "30%",
+              width: "var(--settings-action-width, 30%)",
               alignSelf: "flex-end",
               padding: "10px 60px",
               borderRadius: 22,
@@ -1054,6 +1060,7 @@ function ConfiguracoesOper() {
             Meu Perfil
           </p>
           <div
+            className="settings-row"
             style={{
               width: "100%",
               display: "flex",
@@ -1063,6 +1070,7 @@ function ConfiguracoesOper() {
             }}
           >
             <div
+              className="settings-column"
               style={{
                 width: "50%",
                 display: "flex",
@@ -1105,6 +1113,7 @@ function ConfiguracoesOper() {
               }}
             />
             <div
+              className="settings-column"
               style={{
                 width: "calc(50% - 150px)",
                 display: "flex",
@@ -1163,7 +1172,7 @@ function ConfiguracoesOper() {
             style={{
               backgroundColor: Cor.primaria,
               border: "none",
-              width: "30%",
+              width: "var(--settings-action-width, 30%)",
               alignSelf: "flex-end",
               padding: "10px 60px",
               borderRadius: 22,
@@ -1200,6 +1209,7 @@ function TextoEntrada({
   const Cor = useTema().Cor;
   return (
     <div
+      className="settings-field"
       style={{
         display: "flex",
         flexDirection: "row",

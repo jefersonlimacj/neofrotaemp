@@ -126,6 +126,7 @@ function BaseTelas({ conteudo }: { conteudo: any }) {
     <>
       <SolicitanteLogadoProvider value={logado}>
         <div
+          className="app-layout"
           style={{
             backgroundColor: Cor.base,
             width: "100vw",
@@ -137,6 +138,7 @@ function BaseTelas({ conteudo }: { conteudo: any }) {
           }}
         >
           <nav
+            className="app-sidebar"
             style={{
               backgroundColor: Cor.base2,
               width: aberto ? 200 : 60,
@@ -150,6 +152,7 @@ function BaseTelas({ conteudo }: { conteudo: any }) {
             }}
           >
             <div
+              className="app-sidebar-brand"
               style={{
                 backgroundColor: Cor.base,
                 height: aberto === false ? "10vh" : "20vh",
@@ -288,6 +291,7 @@ function BaseTelas({ conteudo }: { conteudo: any }) {
               ) : null}
             </div>
             <div
+              className="app-menu-toggle"
               style={{
                 width: "30px",
                 height: "30px",
@@ -320,10 +324,10 @@ function BaseTelas({ conteudo }: { conteudo: any }) {
                 chevron_right
               </p>
             </div>
-            {<NavMenu sidebar={aberto} logado={logado} />}
+            <NavMenu sidebar={aberto} />
           </nav>
           <main
-            className="scrollbox"
+            className="scrollbox app-content"
             style={{
               backgroundColor: Cor.base,
               width: aberto ? "calc(100vw - 200px)" : "calc(100vw - 60px)",

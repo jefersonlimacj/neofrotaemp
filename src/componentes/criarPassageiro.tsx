@@ -185,6 +185,7 @@ function ModalCriarPassageiro({
 
   return (
     <div
+      className="mobile-modal-overlay"
       style={{
         width: "100%",
         height: "100%",
@@ -205,6 +206,7 @@ function ModalCriarPassageiro({
       onClick={() => ts(false)}
     >
       <div
+        className="mobile-modal-panel"
         style={{
           width: "60%",
           backgroundColor: Cor.base,
@@ -277,6 +279,7 @@ function ModalCriarPassageiro({
           }}
         >
           <div
+            className="mobile-form-row"
             style={{
               display: "flex",
               flexDirection: "row",
@@ -330,6 +333,7 @@ function ModalCriarPassageiro({
             </div>
 
             <div
+              className="mobile-form-fields"
               style={{
                 width: "100%",
                 display: "flex",
@@ -366,6 +370,7 @@ function ModalCriarPassageiro({
                 />
               </div>
               <div
+                className="mobile-form-row"
                 style={{
                   display: "flex",
                   flexDirection: "row",
@@ -443,6 +448,7 @@ function ModalCriarPassageiro({
           </div>
 
           <div
+            className="mobile-form-row"
             style={{
               width: "100%",
               display: "flex",
@@ -473,6 +479,7 @@ function ModalCriarPassageiro({
             />
           </div>
           <div
+            className="mobile-form-row"
             style={{
               width: "100%",
               display: "flex",

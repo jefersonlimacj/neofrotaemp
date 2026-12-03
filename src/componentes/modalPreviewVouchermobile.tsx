@@ -26,6 +26,8 @@ const JanelaVoucher = styled(Dialog)<{
   $destaque: string;
   $realce: string;
   $iconeTexto: string;
+  $painel: string;
+  $primaria: string;
 }>`
   & .MuiDialog-paper {
     --voucher-fundo: ${({ $fundo }) => $fundo};
@@ -212,13 +214,6 @@ const JanelaVoucher = styled(Dialog)<{
     border-inline-start: 3px solid var(--voucher-realce);
   }
 
-  .voucher-observation {
-    padding: 8px 10px;
-    border-inline-start: 2px solid var(--voucher-realce);
-    border-radius: 8px;
-    background: var(--voucher-realce-suave);
-  }
-
   .voucher-validation {
     border-inline-start: 3px solid var(--voucher-realce);
   }
@@ -227,6 +222,80 @@ const JanelaVoucher = styled(Dialog)<{
   .voucher-submit:disabled {
     cursor: default;
   }
+
+  & .MuiDialog-paper {
+    --voucher-painel: ${({ $painel }) => $painel};
+    --voucher-primaria: ${({ $primaria }) => $primaria};
+    width: min(570px, calc(100% - 16px));
+    max-height: min(calc(100% - 16px), calc(100dvh - 16px));
+  }
+  header { position: relative; margin-inline: 10px; padding: 13px 0 3px; border-bottom: 2px solid var(--voucher-primaria); gap: 6px; }
+  header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 40px; height: 3px; border-radius: 5px; background: var(--voucher-discreto); transform: translateX(-50%); }
+  header > div { flex: 1; min-width: 0; }
+  header h2 { font-size: 17px; }
+  header p { font-size: 10px; }
+  .voucher-id { font-size: 13px; }
+  .voucher-close { color: var(--voucher-primaria); min-height: 40px; flex-basis: 36px; }
+  .voucher-body { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; }
+  .voucher-body > :not(.voucher-passengers) { flex-shrink: 0; }
+  .voucher-body > section:not(.voucher-signature) { padding-top: 0; border-top: 0; }
+  .voucher-grid { gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .voucher-field dt { font-size: 10px; line-height: 1.15; }
+  .voucher-field dd { font-size: 12px; line-height: 1.18; }
+  .voucher-icon { width: 19px; height: 19px; font-size: 14px; margin-inline-end: 3px; }
+  .voucher-identities { padding: 2px 0 7px; border-bottom: 1px solid var(--voucher-borda); }
+  .voucher-identity { border: 0; border-radius: 0; gap: 4px; padding: 0; align-items: center; min-width: 0; }
+  .voucher-identity img { flex: 0 0 clamp(24px, 8vw, 48px); width: clamp(24px, 8vw, 48px); height: auto; aspect-ratio: 1; }
+  .voucher-identities > :last-child, .voucher-strip > * + *, .voucher-passenger-line > :nth-child(2) { border-inline-start: 1px solid var(--voucher-borda); padding-inline-start: 6px; }
+  .voucher-detail-strips { display: grid; gap: 6px; }
+  .voucher-detail-strips > section { display: grid; }
+  .voucher-trip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 6px; }
+  .voucher-strip, .voucher-passengers, .voucher-signature {
+    background: var(--voucher-painel);
+    border: 1px solid var(--voucher-borda);
+    border-radius: 12px;
+  }
+  .voucher-strip { min-height: 42px; padding: 4px 6px; align-items: center; }
+  .voucher-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 2px;
+  }
+  .voucher-route .voucher-field { min-width: 0; }
+  .voucher-route .voucher-icon {
+    width: 15px;
+    height: 17px;
+    margin: 0;
+    background: var(--voucher-realce);
+    color: var(--voucher-icone-texto);
+    font-size: 12px;
+  }
+  .voucher-cross { color: var(--voucher-destaque); font: 13px/1 Icone; }
+  .voucher-signed { text-align: center; font-size: 11px; line-height: 1.25; }
+  .voucher-signed time { color: var(--voucher-destaque); font-weight: 700; }
+  .voucher-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .voucher-chevron { color: var(--voucher-destaque); font: 16px Icone; white-space: nowrap; }
+  details[open] > summary .voucher-chevron { transform: rotate(90deg); }
+  .voucher-body > .voucher-passengers { display: flex; flex-direction: column; flex: 0 1 clamp(120px, 29dvh, 235px); min-height: 67px; padding: 4px 6px; border-top: 1px solid var(--voucher-borda); }
+  .voucher-passengers h3 { margin-bottom: 2px; font-size: 13px; color: var(--voucher-destaque); }
+  .voucher-passenger-list { display: block; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .voucher-passenger { padding: 0; border: 0; border-top: 1px solid var(--voucher-borda); border-radius: 0; }
+  .voucher-passenger-line { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 4px; align-items: center; padding: 3px 4px; }
+  .voucher-passenger-line small, .voucher-passenger-line strong { display: block; }
+  .voucher-passenger-line small { color: var(--voucher-discreto); font-size: 10px; }
+  .voucher-passenger-line strong { font-size: 12px; }
+  .voucher-passenger-extra { display: grid; gap: 4px; padding: 3px 4px 6px; }
+  .voucher-totals { align-items: center; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .voucher-totals .voucher-grid dd { color: var(--voucher-destaque); font-size: clamp(13px, 4vw, 22px); }
+  .voucher-signature { padding: 4px 6px; }
+  .voucher-signature h3 { font-weight: normal; font-size: 10px; margin-bottom: 2px; }
+  .voucher-signature img { height: clamp(27px, 5.5dvh, 52px); }
+  .voucher-submit { min-height: 34px; padding-block: 4px; }
+  .voucher-validation { padding: 5px 7px; font-size: 11px; }
+
 `;
 
 function Icone({ nome }: { nome: string }) {
@@ -239,18 +308,16 @@ function Campo({
   inteiro = false,
   icone,
   destaque = false,
-  observacao = false,
 }: {
   titulo: string;
   children: ReactNode;
   inteiro?: boolean;
   icone?: string;
   destaque?: boolean;
-  observacao?: boolean;
 }) {
   return (
     <dl
-      className={["voucher-field", inteiro && "voucher-wide", observacao && "voucher-observation"].filter(Boolean).join(" ")}
+      className={["voucher-field", inteiro && "voucher-wide"].filter(Boolean).join(" ")}
       data-destaque={destaque ? "" : undefined}
     >
       <dt>{icone && <Icone nome={icone} />}{titulo}</dt>
@@ -351,12 +418,15 @@ function ModalPreviewVoucherMobile({
       $destaque={temaNatureza.texto}
       $realce={temaNatureza.fundo}
       $iconeTexto={temaNatureza.textoIcone}
+      $painel={Cor.base2}
+      $primaria={Cor.primaria}
     >
       <header>
         <div>
-          <h2 id="voucher-titulo">Detalhes do voucher</h2>
-          <p className="voucher-id">ID: {voucher?.id ?? v?.id ?? "—"}</p>
+          <h2 id="voucher-titulo">Detalhes</h2>
+          <p>Mais informações sobre o voucher consultado</p>
         </div>
+        <p className="voucher-id">ID: {voucher?.id ?? v?.id ?? "—"}</p>
         <button
           className="voucher-close"
           type="button"
@@ -374,7 +444,7 @@ function ModalPreviewVoucherMobile({
           <p role="alert">Erro ao carregar detalhes do voucher.</p>
         ) : (
           <>
-            <div className="voucher-grid">
+            <div className="voucher-grid voucher-identities">
               <div className="voucher-identity">
                 <img src={voucher.empresaCliente?.fotoLogoCliente || logoPadrao} alt="" />
                 <div>
@@ -397,52 +467,64 @@ function ModalPreviewVoucherMobile({
               </div>
             </div>
 
-            <section aria-labelledby="voucher-viagem">
-              <h3 id="voucher-viagem"><Icone nome="directions_car" />Viagem</h3>
-              <div className="voucher-grid">
-                <Campo titulo="Natureza" icone={temaNatureza.icone} destaque>{voucher.natureza}</Campo>
-                <Campo titulo="Tipo" icone="login" destaque>{voucher.tipoCorrida}</Campo>
-                <Campo titulo="Origem" icone="map">{voucher.origem}</Campo>
-                <Campo titulo="Destino" icone="distance">{voucher.destino}</Campo>
-                <Campo titulo="Programação" icone="schedule" destaque>
-                  {voucher.dataHoraProgramado && new Date(voucher.dataHoraProgramado).toLocaleString("pt-BR", {
-                    timeZone: "UTC", weekday: "short",
-                    hour: "2-digit", minute: "2-digit", day: "2-digit",
-                    month: "2-digit", year: "2-digit",
-                  })}
-                </Campo>
-                {voucher.dataHoraConclusao && (
-                  <Campo titulo="Assinado em" icone="draw">
-                    {new Date(voucher.dataHoraConclusao).toLocaleString("pt-BR", {
+            <div className="voucher-detail-strips">
+              <section className="voucher-trip voucher-strip" aria-label="Detalhes da viagem">
+                <div className="voucher-grid">
+                  <Campo titulo="Natureza" icone={temaNatureza.icone} destaque>{voucher.natureza}</Campo>
+                  <Campo titulo="Tipo" icone="login" destaque>{voucher.tipoCorrida}</Campo>
+                </div>
+                <div className="voucher-route">
+                  <Campo titulo="Origem" destaque>{voucher.origem}</Campo>
+                  <Icone nome="map" />
+                  <span className="voucher-cross" aria-hidden="true">close</span>
+                  <Icone nome="distance" />
+                  <Campo titulo="Destino" destaque>{voucher.destino}</Campo>
+                </div>
+              </section>
+
+              <section aria-label="Programação e roteiro">
+                <div className="voucher-grid voucher-strip">
+                  <Campo titulo="Data/Hora" icone="calendar_today" destaque>
+                    {voucher.dataHoraProgramado && new Date(voucher.dataHoraProgramado).toLocaleString("pt-BR", {
+                      timeZone: "UTC", weekday: "short",
                       hour: "2-digit", minute: "2-digit", day: "2-digit",
                       month: "2-digit", year: "2-digit",
                     })}
                   </Campo>
-                )}
-                {voucher.natureza === "Extra" ? (
-                  <Campo titulo="Solicitante" icone="person" destaque>{voucher.solicitante?.nome}</Campo>
-                ) : (
-                  <Campo titulo="Código do roteiro" icone="route" destaque>
-                    {voucher.natureza === "Fixo"
-                      ? voucher.modeloFixo?.nomeModelo
-                      : voucher.modeloTurno?.nomeModelo}
-                  </Campo>
-                )}
-              </div>
-            </section>
+                  {voucher.natureza === "Extra" ? (
+                    <Campo titulo="Solicitante" icone="person" destaque>{voucher.solicitante?.nome}</Campo>
+                  ) : (
+                    <Campo titulo="Código do roteiro" icone="route" destaque>
+                      {voucher.natureza === "Fixo"
+                        ? voucher.modeloFixo?.nomeModelo
+                        : voucher.modeloTurno?.nomeModelo}
+                    </Campo>
+                  )}
+                </div>
+              </section>
 
-            <section aria-labelledby="voucher-observacoes">
-              <h3 id="voucher-observacoes"><Icone nome="notes" />Observações</h3>
-              <div className="voucher-grid">
-                <Campo titulo="Operador" icone="support_agent" observacao>{voucher.observacao || "Nenhuma observação registrada."}</Campo>
-                <Campo titulo="Motorista" icone="directions_car" observacao>{voucher.observacaoMotorista || "Nenhuma observação registrada."}</Campo>
-              </div>
-            </section>
+              <ResumoCobranca voucher={voucher} />
+            </div>
 
-            <section aria-labelledby="voucher-passageiros">
-              <h3 id="voucher-passageiros"><Icone nome="group" />Passageiros</h3>
+            {voucher.dataHoraConclusao && (
+              <p className="voucher-signed">
+                Voucher assinado em:{" "}
+                <time dateTime={voucher.dataHoraConclusao}>
+                  {new Date(voucher.dataHoraConclusao).toLocaleString("pt-BR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </time>
+              </p>
+            )}
+
+            <section className="voucher-passengers" aria-labelledby="voucher-passageiros">
+              <h3 id="voucher-passageiros"><Icone nome="group" />Passageiros ({voucher.passageiros?.length ?? 0})</h3>
               {voucher.passageiros?.length ? (
-                <ul className="voucher-passenger-list">
+                <ul className="voucher-passenger-list" tabIndex={0} aria-labelledby="voucher-passageiros">
                   {voucher.passageiros.map((registro: any, index: number) => {
                     const passageiro = registro.passageiroId;
                     return (
@@ -451,9 +533,13 @@ function ModalPreviewVoucherMobile({
                         className="voucher-passenger"
                         style={{ background: registro.statusPresenca === "Ausente" ? Cor.atencao + "50" : Cor.base2 }}
                       >
-                        <div className="voucher-grid">
-                          <Campo titulo="Nome">{passageiro?.nome}</Campo>
-                          <Campo titulo="Telefone">{passageiro?.telefone}</Campo>
+                        <details>
+                          <summary className="voucher-passenger-line">
+                            <span><small>Nome</small><strong>{passageiro?.nome || "—"}</strong></span>
+                            <span><small>Telefone</small><strong>{passageiro?.telefone || "—"}</strong></span>
+                            <span className="voucher-chevron" aria-hidden="true">chevron_right</span>
+                          </summary>
+                          <div className="voucher-passenger-extra">
                           <Campo titulo="Horário">{passageiro?.horarioEmbarque}</Campo>
                           <Campo titulo="Endereço" inteiro>
                             {endereco(passageiro?.endRua, passageiro?.endNumero,
@@ -462,7 +548,8 @@ function ModalPreviewVoucherMobile({
                           {registro.statusPresenca && (
                             <Campo titulo="Presença">{registro.statusPresenca}</Campo>
                           )}
-                        </div>
+                          </div>
+                        </details>
                       </li>
                     );
                   })}
@@ -472,17 +559,16 @@ function ModalPreviewVoucherMobile({
               )}
             </section>
 
-            <section className="voucher-signature" style={{ background: Cor.base2 }}>
-              <h3><Icone nome="draw" />Assinatura</h3>
+            <section className="voucher-grid voucher-totals" aria-label="Totais e assinatura">
+              <ResumoCobranca voucher={voucher} totais />
+              <div className="voucher-signature">
+              <h3>Assinatura</h3>
               <img
                 src={voucher.assinatura || (voucher.validacaoCliente ? assValidador : assPadrao)}
-                alt={voucher.assinatura ? "Assinatura registrada no voucher" : "Sem assinatura do passageiro"}
+                alt={voucher.assinatura ? "Assinatura registrada no voucher" :
+                  voucher.validacaoCliente ? "Validado pelo solicitante" : "Sem assinatura do passageiro"}
               />
-            </section>
-
-            <section aria-labelledby="voucher-cobranca">
-              <h3 id="voucher-cobranca"><Icone nome="request_quote" />Cobrança</h3>
-              <ResumoCobranca voucher={voucher} />
+              </div>
             </section>
 
             {(validador?.funcao === "Prin" || validador?.funcao === "Finc") && (
@@ -518,18 +604,25 @@ function ModalPreviewVoucherMobile({
   );
 }
 
-function ResumoCobranca({ voucher }: { voucher: any }) {
+function ResumoCobranca({ voucher, totais = false }: { voucher: any; totais?: boolean }) {
   const viagem = Number(voucher.valorViagem ?? 0);
   const adicional = Number(voucher.valorDeslocamento ?? 0);
   const tempoParado = Number(voucher.qntTempoParado ?? 0);
   const horaParada = Number(voucher.valorHoraParada ?? 0) * tempoParado;
+  if (totais) {
+    return (
+      <div className="voucher-grid">
+        <Campo titulo="Valor total" destaque>{FormatoMoeda.format(viagem + adicional + horaParada)}</Campo>
+        <Campo titulo="Tempo parado" destaque>{tempoParado} h</Campo>
+      </div>
+    );
+  }
+
   return (
-    <div className="voucher-grid">
-      <Campo titulo="Valor da viagem" icone="request_quote" destaque>{FormatoMoeda.format(viagem)}</Campo>
-      <Campo titulo="Adicional">{FormatoMoeda.format(adicional)}</Campo>
-      <Campo titulo="Cobrança por hora parada">{FormatoMoeda.format(horaParada)}</Campo>
-      <Campo titulo="Tempo parado" icone="timer">{tempoParado} h</Campo>
-      <Campo titulo="Valor total" icone="payments" destaque>{FormatoMoeda.format(viagem + adicional + horaParada)}</Campo>
+    <div className="voucher-grid voucher-strip voucher-three" aria-label="Cobrança">
+      <Campo titulo="Valor cobrança" icone="request_quote" destaque>{FormatoMoeda.format(viagem)}</Campo>
+      <Campo titulo="Adicional" destaque>{FormatoMoeda.format(adicional)}</Campo>
+      <Campo titulo="Hora parada" destaque>{FormatoMoeda.format(horaParada)}</Campo>
     </div>
   );
 }
